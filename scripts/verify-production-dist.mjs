@@ -4,6 +4,8 @@ import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
 
+import { parsePortfolioSnapshot } from "../lib/portfolio-snapshot.ts";
+
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DIST = path.join(ROOT, "dist");
 export const CANONICAL_PROD_API = "https://portfolio-api-6voehdisua-uc.a.run.app";
@@ -57,13 +59,33 @@ export function verifyProductionDist(distDir = DIST) {
     );
   }
 
+  const snapshotPath = path.join(distDir, "portfolio-snapshot.json");
+  if (!fs.existsSync(snapshotPath)) {
+    throw new Error(
+      `Production dist verification failed: portfolio-snapshot.json not found in ${distDir}.\nDeploy aborted. Ensure VITE_API_URL was set during build.`,
+    );
+  }
+  let parsedSnapshot = null;
+  try {
+    parsedSnapshot = parsePortfolioSnapshot(JSON.parse(fs.readFileSync(snapshotPath, "utf8")));
+  } catch {
+    parsedSnapshot = null;
+  }
+  if (!parsedSnapshot) {
+    throw new Error(
+      `Production dist verification failed: portfolio-snapshot.json in ${distDir} is invalid or corrupt.\nDeploy aborted.`,
+    );
+  }
+
   return true;
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
   try {
     verifyProductionDist();
-    console.log(`[PASS] Production dist verified: Contains ${CANONICAL_PROD_API} and zero localhost leaks.`);
+    console.log(
+      `[PASS] Production dist verified: Contains ${CANONICAL_PROD_API}, valid portfolio-snapshot.json, and zero localhost leaks.`,
+    );
   } catch (error) {
     console.error(`[FAIL] ${error.message}`);
     process.exit(1);

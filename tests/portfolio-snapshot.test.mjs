@@ -3,7 +3,11 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { generatePortfolioSnapshot } from "../scripts/generate-portfolio-snapshot.mjs";
+import {
+  generatePortfolioSnapshot,
+  isSnapshotRequired,
+  runPortfolioSnapshotCli,
+} from "../scripts/generate-portfolio-snapshot.mjs";
 import {
   buildPortfolioSnapshot,
   loadPortfolioSnapshot,
@@ -95,6 +99,65 @@ test("generator writes the snapshot, and is fail-soft (removes stale file) other
       fetchImpl: async () => ({ ok: true, json: async () => ({ unexpected: true }) }),
     });
     assert.equal(bad.written, false);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("required snapshot mode fails closed when VITE_API_URL is absent, endpoint fails, or payload is invalid", async () => {
+  assert.equal(isSnapshotRequired({}, []), false);
+  assert.equal(isSnapshotRequired({}, ["--require"]), true);
+  assert.equal(isSnapshotRequired({ VITE_VERIFY_PROD_URL: "true" }, []), true);
+  assert.equal(isSnapshotRequired({ PORTFOLIO_REQUIRE_SNAPSHOT: "1" }, []), true);
+
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "portfolio-snapshot-req-"));
+  const outFile = path.join(dir, "dist", "portfolio-snapshot.json");
+  try {
+    const okFetch = async () => ({ ok: true, json: async () => ({ data: content() }) });
+    await assert.rejects(
+      () => runPortfolioSnapshotCli({ env: {}, argv: ["--require"], outFile, fetchImpl: okFetch }),
+      /Portfolio snapshot required but not written: VITE_API_URL is not set/,
+    );
+    await assert.rejects(
+      () =>
+        runPortfolioSnapshotCli({
+          env: { VITE_VERIFY_PROD_URL: "true" },
+          argv: [],
+          outFile,
+          fetchImpl: okFetch,
+        }),
+      /Portfolio snapshot required but not written: VITE_API_URL is not set/,
+    );
+    await assert.rejects(
+      () =>
+        generatePortfolioSnapshot({
+          apiBase: "https://api.example.test",
+          outFile,
+          required: true,
+          fetchImpl: async () => ({ ok: false, status: 503 }),
+        }),
+      /Portfolio snapshot required but not written: portfolio endpoint returned HTTP 503/,
+    );
+    await assert.rejects(
+      () =>
+        generatePortfolioSnapshot({
+          apiBase: "https://api.example.test",
+          outFile,
+          required: true,
+          fetchImpl: async () => ({ ok: true, json: async () => ({ bad: true }) }),
+        }),
+      /Portfolio snapshot required but not written: portfolio endpoint returned an unexpected payload/,
+    );
+
+    const written = await runPortfolioSnapshotCli({
+      env: { VITE_API_URL: "https://api.example.test" },
+      argv: ["--require"],
+      outFile,
+      fetchImpl: okFetch,
+      now: () => "2026-11-21T00:00:00.000Z",
+    });
+    assert.equal(written.written, true);
+    assert.equal(fs.existsSync(outFile), true);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
