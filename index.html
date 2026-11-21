@@ -118,9 +118,16 @@
           function gtag() {
             window.dataLayer.push(arguments);
           };
+        // Privacy (SM-3): admin routes are never measured and only origin + pathname is reported
+        // (no query string or hash, so OAuth codes never reach analytics). Keep in sync with lib/analytics-privacy.ts.
+        const path = window.location.pathname.toLowerCase();
+        const excluded = path === "/admin" || path.startsWith("/admin/");
+        window["ga-disable-" + GA_ID] = excluded;
         window.gtag("js", new Date());
         window.gtag("config", GA_ID, {
           send_page_view: false,
+          page_location: window.location.origin + window.location.pathname,
+          page_path: window.location.pathname,
           anonymize_ip: true,
           transport_type: "beacon",
         });

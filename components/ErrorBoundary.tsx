@@ -1,6 +1,7 @@
 import React, { Component, ErrorInfo, ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
+import { redactAnalyticsText, trackEvent } from "@/lib/analytics-privacy";
 
 interface Props {
   children: ReactNode;
@@ -26,12 +27,10 @@ class ErrorBoundaryComponent extends Component<Props, State> {
     console.error("ErrorBoundary caught an error:", error, errorInfo);
 
     // Log error to analytics if available
-    if (typeof window !== "undefined" && window.gtag) {
-      window.gtag("event", "exception", {
-        description: error.message,
-        fatal: false,
-      });
-    }
+    trackEvent("exception", {
+      description: redactAnalyticsText(error.message),
+      fatal: false,
+    });
   }
 
   render() {

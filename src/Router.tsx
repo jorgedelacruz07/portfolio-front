@@ -4,6 +4,7 @@ import { Outlet, createBrowserRouter, useLocation } from "react-router-dom";
 
 import { Layout } from "@/components/Layout";
 import { PageLoader } from "@/components/LoadingSpinner";
+import { sanitizeAnalyticsLocation, syncAnalyticsCollection, trackEvent } from "@/lib/analytics-privacy";
 
 type LazyRouteComponent = LazyExoticComponent<ComponentType>;
 
@@ -29,20 +30,25 @@ function RouteChangeTracker() {
   const location = useLocation();
 
   useEffect(() => {
-    if (typeof window === "undefined" || !window.gtag || !window.__gaMeasurementId) {
+    if (typeof window === "undefined") {
       return;
     }
 
-    const pagePath = `${location.pathname}${location.search}${location.hash}`;
+    // Admin routes are never measured; query string and hash never leave the browser.
+    syncAnalyticsCollection();
+    const sanitized = sanitizeAnalyticsLocation(window.location);
+    if (!sanitized || !window.gtag || !window.__gaMeasurementId) {
+      return;
+    }
 
-    window.gtag("event", "page_view", {
-      page_path: pagePath,
-      page_location: window.location.href,
+    // Persist the sanitized location so automatic GA4 events do not fall back to the full URL.
+    window.gtag("set", sanitized);
+    trackEvent("page_view", {
+      ...sanitized,
       page_title: document.title,
-      send_to: window.__gaMeasurementId,
       transport_type: "beacon",
     });
-  }, [location.hash, location.pathname, location.search]);
+  }, [location.pathname]);
 
   return null;
 }

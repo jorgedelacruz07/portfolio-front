@@ -5,7 +5,7 @@ declare global {
     __gaInitialized?: boolean;
     gtag: (
       command: "config" | "event" | "js" | "set",
-      targetId: string | Date,
+      targetId: string | Date | Record<string, unknown>,
       config?: {
         page_path?: string;
         event_category?: string;

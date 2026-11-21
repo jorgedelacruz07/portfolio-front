@@ -1,5 +1,7 @@
 import { useEffect } from "react";
 
+import { trackEvent } from "@/lib/analytics-privacy";
+
 interface PerformanceMetrics {
   lcp?: number;
   inp?: number;
@@ -23,37 +25,31 @@ export const PerformanceMonitor = () => {
         // Cumulative Layout Shift (CLS)
         onCLS((metric) => {
           metrics.cls = metric.value;
-          if (window.gtag) {
-            window.gtag("event", "web_vitals", {
-              event_category: "Performance",
-              event_label: "CLS",
-              value: Math.round(metric.value * 1000),
-            });
-          }
+          trackEvent("web_vitals", {
+            event_category: "Performance",
+            event_label: "CLS",
+            value: Math.round(metric.value * 1000),
+          });
         });
 
         // Interaction to Next Paint (INP) - replaced legacy FID
         onINP((metric) => {
           metrics.inp = metric.value;
-          if (window.gtag) {
-            window.gtag("event", "web_vitals", {
-              event_category: "Performance",
-              event_label: "INP",
-              value: Math.round(metric.value),
-            });
-          }
+          trackEvent("web_vitals", {
+            event_category: "Performance",
+            event_label: "INP",
+            value: Math.round(metric.value),
+          });
         });
 
         // Largest Contentful Paint (LCP)
         onLCP((metric) => {
           metrics.lcp = metric.value;
-          if (window.gtag) {
-            window.gtag("event", "web_vitals", {
-              event_category: "Performance",
-              event_label: "LCP",
-              value: Math.round(metric.value),
-            });
-          }
+          trackEvent("web_vitals", {
+            event_category: "Performance",
+            event_label: "LCP",
+            value: Math.round(metric.value),
+          });
         });
 
         // First Contentful Paint (FCP)

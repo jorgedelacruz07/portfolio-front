@@ -4,6 +4,7 @@ import { profile } from "@/data/content";
 import { OptimizedImage } from "@/components/OptimizedImage";
 import { SocialNetworks } from "@/components/SocialNetworks";
 import { Button } from "@/components/ui/button";
+import { trackEvent } from "@/lib/analytics-privacy";
 import { profileFallback } from "@/lib/profile-fallback";
 import { mailtoHref, safeHref } from "@/lib/safe-href";
 import type { CareerSnapshot } from "@/lib/experience-groups";
@@ -30,12 +31,10 @@ export const HomeProfile = ({ cmsProfile, snapshot, copy }: HomeProfileProps) =>
   };
 
   const handleDownloadClick = () => {
-    if (typeof window !== "undefined" && window.gtag) {
-      window.gtag("event", "download", {
-        event_category: "CV",
-        event_label: "Jorge de la Cruz Padilla CV",
-      });
-    }
+    trackEvent("download", {
+      event_category: "CV",
+      event_label: "Jorge de la Cruz Padilla CV",
+    });
   };
 
   const resumeHref = safeHref(currentProfile.resumeUrl || "/documents/jorgedelacruz_cv.pdf", { sameOriginPath: true });
