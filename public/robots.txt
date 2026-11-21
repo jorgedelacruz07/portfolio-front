@@ -1,6 +1,0 @@
-User-agent: *
-Allow: /
-Disallow: /admin
-Disallow: /articles/*/preview
-
-Sitemap: https://jorgedelacruzpadilla.dev/sitemap.xml
