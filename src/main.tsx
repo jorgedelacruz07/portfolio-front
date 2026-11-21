@@ -12,11 +12,13 @@ import { HelmetProvider } from "react-helmet-async";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import { router } from "./Router";
 import { portfolioQuery } from "../hooks/useHomePageData";
+import { portfolioSnapshotQuery } from "../lib/portfolio-snapshot";
 import { queryClient } from "../lib/query-client";
 
 // Start the data request before React mounts so it overlaps with parsing and rendering.
 if (window.location.pathname === "/") {
   void queryClient.prefetchQuery(portfolioQuery(queryClient));
+  void queryClient.prefetchQuery(portfolioSnapshotQuery);
 }
 
 function App() {

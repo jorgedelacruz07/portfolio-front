@@ -1,6 +1,12 @@
 import { queryOptions, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { api, handleApiError } from "@/lib/api";
 import { orderPublicProjects } from "@/lib/project-order";
+import {
+  portfolioQueryKey,
+  portfolioSnapshotQuery,
+  siteContentQueryKey,
+  toSiteContent,
+} from "@/lib/portfolio-snapshot";
 import { projectKeys } from "./queries/useProjects";
 import { experienceKeys } from "./queries/useExperiences";
 
@@ -10,7 +16,7 @@ import { experienceKeys } from "./queries/useExperiences";
  */
 export const portfolioQuery = (queryClient: QueryClient) =>
   queryOptions({
-    queryKey: ["portfolio", "public"],
+    queryKey: portfolioQueryKey,
     queryFn: async () => {
       try {
         const result = await api.getPortfolio();
@@ -20,6 +26,12 @@ export const portfolioQuery = (queryClient: QueryClient) =>
         }
         if (result?.experiences) {
           queryClient.setQueryData(experienceKeys.lists(), result.experiences);
+        }
+
+        // The home payload already carries profile and settings: seed the site-content query so it
+        // does not need its own request.
+        if (result?.profile && result?.settings) {
+          queryClient.setQueryData(siteContentQueryKey, toSiteContent(result));
         }
 
         return result;
@@ -32,7 +44,12 @@ export const portfolioQuery = (queryClient: QueryClient) =>
 /** Data for the home page: profile, skills, the full experience list, and the first three projects. */
 export const useHomePageData = () => {
   const queryClient = useQueryClient();
-  const { data, isLoading, error, refetch, isFetching } = useQuery(portfolioQuery(queryClient));
+  // Build-time snapshot served by the CDN: rendered while the API request (possibly a cold start) is in flight.
+  const { data: snapshot } = useQuery(portfolioSnapshotQuery);
+  const { data, isLoading, error, refetch, isFetching } = useQuery({
+    ...portfolioQuery(queryClient),
+    placeholderData: snapshot ?? undefined,
+  });
 
   return {
     profile: data?.profile,
