@@ -33,7 +33,7 @@ export const HomeProfile = ({ cmsProfile, snapshot, copy }: HomeProfileProps) =>
   const handleDownloadClick = () => {
     trackEvent("download", {
       event_category: "CV",
-      event_label: "Jorge de la Cruz Padilla CV",
+      event_label: "cv_download",
     });
   };
 

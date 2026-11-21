@@ -104,3 +104,16 @@ test("index.html bootstrap excludes admin and sends only origin + pathname", () 
   assert.match(html, /page_location: window\.location\.origin \+ window\.location\.pathname/);
   assert.doesNotMatch(html, /page_location: window\.location\.href/);
 });
+
+test("CV download analytics uses a generic static action label without personal names", () => {
+  const source = readFileSync(join(import.meta.dirname, "..", "components/pages/home/HomeProfile.tsx"), "utf8");
+  assert.match(source, /trackEvent\("download",[\s\S]*?event_category:\s*"CV",[\s\S]*?event_label:\s*"cv_download",/);
+
+  const publicWindow = fakeWindow("/");
+  assert.equal(trackEvent("download", { event_category: "CV", event_label: "cv_download" }, publicWindow), true);
+  const [command, name, params] = publicWindow.calls[0];
+  assert.equal(command, "event");
+  assert.equal(name, "download");
+  assert.equal(params.event_category, "CV");
+  assert.equal(params.event_label, "cv_download");
+});
