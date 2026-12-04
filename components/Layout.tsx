@@ -4,6 +4,7 @@ import { Navbar } from "./Navbar";
 import { ReactNode } from "react";
 import Footer from "./Footer";
 import { ErrorBoundary } from "./ErrorBoundary";
+import { MobileDock } from "./MobileDock";
 import { PerformanceMonitor } from "./PerformanceMonitor";
 import { useSiteContent } from "@/hooks";
 
@@ -23,11 +24,11 @@ export const Layout = ({ children }: LayoutProps) => {
   const openGraphImage = settings?.openGraphImage || "https://jorgedelacruzpadilla.dev/images/og-image.png?v=2";
 
   return (
-    <div className="relative min-h-screen overflow-x-clip bg-background text-foreground selection:bg-primary/20 selection:text-foreground">
+    <div className="relative min-h-screen overflow-x-clip bg-background pb-[var(--mobile-dock-space)] text-foreground selection:bg-primary/20 selection:text-foreground md:pb-0">
       <PerformanceMonitor />
       <Helmet>
         <title>{siteTitle}</title>
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
         <meta name="description" content={siteDescription} />
         <meta name="keywords" content={siteKeywords} />
         <meta name="author" content={copy["layout.author"]} />
@@ -65,6 +66,7 @@ export const Layout = ({ children }: LayoutProps) => {
         </div>
       </main>
       <Footer />
+      <MobileDock />
     </div>
   );
 };

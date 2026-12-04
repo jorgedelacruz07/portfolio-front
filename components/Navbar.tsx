@@ -1,13 +1,12 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 
+import { BrandMark } from "@/components/BrandMark";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { Button } from "@/components/ui/button";
-import { useGetArticles } from "@/hooks";
-import { useSiteContent } from "@/hooks";
+import { usePrimaryNavigation } from "@/components/usePrimaryNavigation";
 import { trappedMenuIndex } from "@/lib/menu-focus";
 import { cn } from "@/lib/utils";
-import { safeHref } from "@/lib/safe-href";
 
 const shell = "mx-auto flex w-full max-w-6xl items-center px-4 sm:px-6";
 
@@ -17,21 +16,36 @@ const navLinkClass = (isActive: boolean) =>
     isActive ? "text-foreground" : "text-muted-foreground hover:text-foreground",
   );
 
-function Brand({ name, role }: { name: string; role: string }) {
+/**
+ * The compact monogram always shows. The name and role only show on desktop pages other than home,
+ * where the hero <h1> already prints the same name right below the navbar.
+ */
+function Brand({
+  name,
+  role,
+  homeLabel,
+  showName,
+}: {
+  name: string;
+  role: string;
+  homeLabel: string;
+  showName: boolean;
+}) {
   return (
-    <Link to="/" className="group flex items-center gap-2.5 sm:gap-3">
-      <span className="inline-flex h-9 items-center rounded-lg border border-border/90 bg-card px-2.5 font-display text-base font-bold tracking-[-0.03em] text-foreground shadow-sm transition-colors group-hover:border-primary/45">
-        <span>j</span>
-        <span className="italic text-primary">dl</span>
-        <span>cp</span>
-        <span className="ml-0.5 font-mono text-[0.6875rem] font-semibold tracking-tight text-primary">.dev</span>
-      </span>
-      <span className="flex flex-col leading-none">
-        <span className="text-sm font-semibold tracking-tight text-foreground">{name}</span>
-        <span className="mt-1 hidden text-[0.625rem] font-medium uppercase tracking-[0.16em] text-muted-foreground sm:block">
-          {role}
+    <Link
+      to="/"
+      aria-label={name ? `${name}, ${homeLabel}` : homeLabel}
+      className="group flex min-h-11 items-center gap-2.5 rounded-lg sm:gap-3"
+    >
+      <BrandMark className="h-9 w-9 shadow-sm ring-1 ring-border/70 transition-shadow [border-radius:22%] group-hover:ring-primary/45" />
+      {showName && name ? (
+        <span className="hidden flex-col leading-none md:flex" aria-hidden="true">
+          <span className="text-sm font-semibold tracking-tight text-foreground">{name}</span>
+          <span className="mt-1 text-[0.625rem] font-medium uppercase tracking-[0.16em] text-muted-foreground">
+            {role}
+          </span>
         </span>
-      </span>
+      ) : null}
     </Link>
   );
 }
@@ -82,21 +96,13 @@ export const Navbar = () => {
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [isMenuOpen]);
 
-  const { data: articles } = useGetArticles();
-  const { copy, profile } = useSiteContent();
-  const resumeUrl = safeHref(profile?.resumeUrl, { sameOriginPath: true }) || "/documents/jorgedelacruz_cv.pdf";
-  const articlesAvailable = (articles?.length ?? 0) > 0;
-  const navbarItems = [
-    { label: copy["nav.home"], href: "/" },
-    { label: copy["nav.projects"], href: "/projects" },
-    { label: copy["nav.experiences"], href: "/experiences" },
-    ...(articlesAvailable ? [{ label: copy["nav.articles"], href: "/articles" }] : []),
-  ];
+  const { items: navbarItems, resumeUrl, copy, profile } = usePrimaryNavigation();
+  const isHome = location.pathname === "/";
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-border/80 bg-background/85 backdrop-blur-xl">
+    <header className="sticky top-0 z-50 w-full border-b border-border/80 bg-background/85 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
       <div className={cn(shell, "h-16 justify-between")}>
-        <Brand name={profile?.name || ""} role={copy["brand.role"]} />
+        <Brand name={profile?.name || ""} role={copy["brand.role"]} homeLabel={copy["nav.home"]} showName={!isHome} />
 
         <nav className="hidden items-center gap-1 md:flex" aria-label={copy["nav.aria"]}>
           {navbarItems.map((item) => (

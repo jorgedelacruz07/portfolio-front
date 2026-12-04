@@ -1,20 +1,30 @@
 {
+  "id": "/",
   "name": "Jorge de la Cruz Padilla | Senior Software Engineer",
   "short_name": "Jorge de la Cruz Padilla",
   "icons": [
     {
       "src": "/icon-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
       "src": "/icon-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ],
-  "theme_color": "#09090b",
-  "background_color": "#09090b",
+  "theme_color": "#141311",
+  "background_color": "#141311",
   "display": "standalone",
+  "scope": "/",
   "start_url": "/"
 }

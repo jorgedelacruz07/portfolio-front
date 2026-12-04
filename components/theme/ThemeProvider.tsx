@@ -25,7 +25,7 @@ function applyResolvedTheme(resolved: ResolvedTheme) {
   root.classList.toggle("dark", resolved === "dark");
   root.style.colorScheme = resolved;
 
-  const color = resolved === "dark" ? "#09090b" : "#ffffff";
+  const color = resolved === "dark" ? "#141311" : "#fbfaf6";
   document.querySelectorAll('meta[name="theme-color"]').forEach((node) => {
     node.setAttribute("content", color);
   });
