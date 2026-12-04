@@ -19,6 +19,7 @@ const Footer = () => {
     { label: copy["nav.projects"], href: "/projects" },
     { label: copy["nav.experiences"], href: "/experiences" },
     { label: copy["nav.articles"], href: "/articles" },
+    { label: copy["nav.resume"], href: "/resume" },
   ];
 
   return (

@@ -5,11 +5,13 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 
 import { validateProductionApiUrl } from "./config/validateProductionEnv.ts";
+import { publicResumeAsset } from "./config/publicResume.ts";
 
 export default defineConfig({
   envDir: process.env.DOPPLER_PROJECT && process.env.DOPPLER_CONFIG ? false : undefined,
   plugins: [
     react(),
+    publicResumeAsset(),
     {
       name: "validate-production-api-url",
       configResolved(config) {

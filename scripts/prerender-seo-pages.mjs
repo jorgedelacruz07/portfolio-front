@@ -34,6 +34,11 @@ const pages = [
     description:
       "Engineering articles on software architecture, systems engineering, distributed systems, and software craft.",
   },
+  {
+    route: "/resume",
+    title: "Resume | Jorge de la Cruz Padilla",
+    description: "Read the professional resume of Jorge de la Cruz Padilla or download the PDF.",
+  },
 ];
 
 function escapeHtml(value) {

@@ -1,6 +1,6 @@
 import { type ComponentType, type LazyExoticComponent, Suspense, lazy, useEffect } from "react";
 import { Helmet } from "react-helmet-async";
-import { Outlet, createBrowserRouter, useLocation } from "react-router-dom";
+import { Outlet, ScrollRestoration, createBrowserRouter, useLocation } from "react-router-dom";
 
 import { Layout } from "@/components/Layout";
 import { PageLoader } from "@/components/LoadingSpinner";
@@ -12,6 +12,7 @@ import HomePage from "./routes/HomePage";
 
 const ProjectsPage = lazy(() => import("./routes/ProjectsPage"));
 const ExperiencesPage = lazy(() => import("./routes/ExperiencesPage"));
+const ResumePage = lazy(() => import("./routes/ResumePage"));
 const ArticlesPage = lazy(() => import("./routes/ArticlesPage"));
 const ArticleDetailPage = lazy(() => import("./routes/ArticleDetailPage"));
 const AdminPage = lazy(() => import("./routes/AdminPage"));
@@ -60,6 +61,7 @@ function PublicLayout() {
         <html lang="en" />
       </Helmet>
       <RouteChangeTracker />
+      <ScrollRestoration />
       <Layout>
         <Outlet />
       </Layout>
@@ -83,6 +85,10 @@ export const router = createBrowserRouter([
       {
         path: "experiences",
         element: renderLazyRoute(ExperiencesPage),
+      },
+      {
+        path: "resume",
+        element: renderLazyRoute(ResumePage),
       },
       {
         path: "articles",

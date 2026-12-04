@@ -96,7 +96,7 @@ export const Navbar = () => {
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [isMenuOpen]);
 
-  const { items: navbarItems, resumeUrl, copy, profile } = usePrimaryNavigation();
+  const { items: navbarItems, copy, profile } = usePrimaryNavigation();
   const isHome = location.pathname === "/";
 
   return (
@@ -123,11 +123,6 @@ export const Navbar = () => {
           ))}
           <span className="mx-2 h-5 w-px bg-border/80" aria-hidden="true" />
           <ThemeToggle />
-          <Button size="sm" className="ml-2" asChild>
-            <a href={resumeUrl} target="_blank" rel="noopener noreferrer">
-              {copy["nav.resume"]}
-            </a>
-          </Button>
         </nav>
 
         <div className="flex items-center gap-1 md:hidden">
@@ -172,11 +167,6 @@ export const Navbar = () => {
                 {item.label}
               </NavLink>
             ))}
-            <Button size="sm" className="mt-2" asChild>
-              <a href={resumeUrl} target="_blank" rel="noopener noreferrer">
-                {copy["nav.resume"]}
-              </a>
-            </Button>
           </nav>
         </div>
       ) : null}

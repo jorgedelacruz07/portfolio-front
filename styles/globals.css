@@ -233,13 +233,17 @@ img {
   backdrop-filter: blur(16px);
 }
 
-/* Floating phone dock (components/MobileDock.tsx). Height: 3.25rem items + 0.75rem padding + 2px border. */
+/* Floating phone dock (components/MobileDock.tsx). */
 :root {
-  --mobile-dock-height: 4.25rem;
-  --mobile-dock-space: calc(var(--mobile-dock-height) + env(safe-area-inset-bottom) + 16px);
+  --mobile-dock-offset: max(8px, env(safe-area-inset-bottom, 0px));
+  /* 3.25rem items + .75rem padding + border, then 6px between dock and footer. */
+  --mobile-dock-space: calc(4rem + 2px + var(--mobile-dock-offset) + 6px);
 }
 
 .mobile-dock {
+  bottom: var(--mobile-dock-offset);
+  left: max(12px, env(safe-area-inset-left, 0px));
+  right: max(12px, env(safe-area-inset-right, 0px));
   border: 1px solid hsl(var(--border) / 0.85);
   border-radius: 26px;
   background: hsl(var(--popover) / 0.94);
