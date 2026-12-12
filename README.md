@@ -48,8 +48,8 @@ npm run quick
 ```
 
 `npm test` runs the Node test suite. `npm run typecheck` runs `tsc --noEmit`.
-`npm run quick` runs lint, formatting, typecheck, tests and build; its
-formatting step may modify files.
+`npm run quick` runs lint, format:check, typecheck, tests and build.
+`npm run quick:fix` applies lint and formatting fixes before the remaining checks.
 
 ## Development
 

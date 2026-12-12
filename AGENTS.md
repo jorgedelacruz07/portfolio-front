@@ -15,9 +15,8 @@ Independent React/Vite repository. Read [README.md](README.md) and, when present
   a build-info file.
 - `npm run build` creates the production bundle. `npm run analyze` currently
   aliases build; it does not produce a separate bundle-analysis report.
-  `npm run quick` runs lint, formatting, typecheck, tests, and build, and may
-  modify files through its lint/format steps; do not use it for
-  documentation-only checks.
+  `npm run quick` runs lint, format:check, typecheck, tests and build.
+  Use `npm run quick:fix` to apply lint and formatting fixes.
 - For documentation-only edits, verify links and commands and run `git diff --check`.
 - `vite.config.ts` fixes local port 5175. Read `.nvmrc` for the Node version.
 - Do not expose credentials or publish admin/session data. Browser mock responses
