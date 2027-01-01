@@ -23,6 +23,17 @@ script mocks the API, blocks other external requests, and checks desktop/mobile
 review, hidden import, separate publication and case-study rendering. Screenshots
 go to `.cache/drafts-browser/`. It never contacts the deployed API or a database.
 
+The other two browser checks take the same Playwright setting:
+
+```bash
+# public-data: needs a Vite dev server on port 5175 (the API is mocked)
+VITE_API_URL=http://localhost:3003 npm run dev -- --port 5175 --strictPort
+node scripts/public-data-browser-smoke.mjs
+
+# profile: needs real portfolio data; this target only sends GET requests to the live site
+PORTFOLIO_PROFILE_URLS=https://jorgedelacruzpadilla.dev node scripts/profile-browser-smoke.mjs
+```
+
 ## Stack
 
 - Vite + React (versions in `package.json`)

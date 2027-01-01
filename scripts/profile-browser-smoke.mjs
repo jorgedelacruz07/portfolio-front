@@ -35,26 +35,28 @@ try {
         }
         const selected = page
           .locator("section")
-          .filter({ has: page.getByRole("heading", { name: "Featured applications & systems" }) });
+          // The section title is editable in the CMS, so locate it by its first project.
+          .filter({ has: page.getByRole("heading", { level: 3, name: expected[0], exact: true }) });
         assert.deepEqual(await selected.locator("h3").allTextContents(), expected);
         await page.goto(target + "/projects", { waitUntil: "networkidle" });
         await page.getByRole("heading", { name: "IdeaDesk", exact: true }).waitFor();
-        assert.deepEqual((await page.locator("article h2, article h3").allTextContents()).slice(0, 3), expected);
-        await page.getByRole("textbox").fill("UnaLuka");
+        const cards = page.locator(".craft-card-interactive");
+        const titles = cards.locator("h2, h3");
+        assert.deepEqual((await titles.allTextContents()).slice(0, 3), expected);
+        await page.getByRole("searchbox").fill("UnaLuka");
         await page.waitForTimeout(300); // Wait for finite filter exit animations.
-        const paused = page
-          .locator("article")
-          .filter({ has: page.getByRole("heading", { name: "UnaLuka", exact: true }) });
+        const paused = cards.filter({ has: page.getByRole("heading", { name: "UnaLuka", exact: true }) });
         assert.equal(await paused.getByRole("link", { name: "Live demo" }).count(), 0);
         assert.ok((await paused.innerText()).includes("Paused"));
-        await page.getByRole("textbox").fill("IdeaDesk");
+        await page.getByRole("searchbox").fill("IdeaDesk");
         await page.waitForTimeout(300);
-        assert.deepEqual(await page.locator("article h2, article h3").allTextContents(), ["IdeaDesk"]);
+        assert.deepEqual(await titles.allTextContents(), ["IdeaDesk"]);
         await page.goto(target + "/experiences", { waitUntil: "networkidle" });
-        await page.getByRole("heading", { name: "Senior Software Engineer", exact: true }).first().waitFor();
+        await page.getByText("Senior Software Engineer", { exact: true }).first().waitFor();
         const logos = page.locator('main img[alt$=" logo"]');
-        assert.equal(await logos.count(), 10);
-        for (let index = 0; index < 10; index += 1) {
+        // Encora and Coforge share one employer card, so ten records render nine logos.
+        assert.equal(await logos.count(), 9);
+        for (let index = 0; index < 9; index += 1) {
           const logo = logos.nth(index);
           await logo.scrollIntoViewIfNeeded();
           await logo.evaluate((image) =>
@@ -70,7 +72,7 @@ try {
         );
         assert.deepEqual(errors, []);
         console.log(
-          `PASS ${target} ${width}px: featured order, search, paused demo, 10 logos, 200% text, no page errors.`,
+          `PASS ${target} ${width}px: featured order, search, paused demo, 9 logos, 200% text, no page errors.`,
         );
       } finally {
         await context.close();

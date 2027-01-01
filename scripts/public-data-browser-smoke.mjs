@@ -151,8 +151,10 @@ try {
     );
     await page.locator("footer").scrollIntoViewIfNeeded();
     const section = page.locator("#github-activity");
-    await section.getByText("GitHub activity is temporarily unavailable.").waitFor();
-    assert.ok(await section.getByRole("button", { name: "Try again" }).isVisible());
+    // Incomplete statistics (no contributions) keep the whole section hidden.
+    while (!calls.some((call) => call.url.endsWith("/github"))) await page.waitForTimeout(100);
+    await page.waitForTimeout(500);
+    assert.equal(await section.count(), 0);
     ready = true;
     const other = await context.newPage();
     await other.goto("about:blank");
@@ -190,7 +192,7 @@ try {
     );
     assert.deepEqual(errors, []);
     await context.close();
-    console.log(`PASS ${width}px: incomplete statistics stay visible and recover on tab return without reload.`);
+    console.log(`PASS ${width}px: incomplete statistics stay hidden and recover on tab return without reload.`);
   }
 } finally {
   await browser.close();

@@ -80,14 +80,21 @@ try {
         project = { ...project, ...data };
         body = project;
       } else if (url.pathname === "/admin/projects" || url.pathname === "/admin/experiences") body = [];
-      else if (url.pathname === "/client/projects") body = project?.status ? [project] : [];
+      else if (url.pathname === "/client/portfolio/content")
+        body = { profile: content.profile, settings: content.settings };
+      else if (url.pathname === "/client/articles") body = [];
+      else if (url.pathname === "/admin/articles") body = { items: [], nextCursor: null };
+      else if (url.pathname === "/admin/integrations/social") {
+        const account = { configured: false, connected: false, valid: false, expiresAt: null, ownerVerified: false };
+        body = { accounts: { linkedin: account, x: { ...account, costApproved: false } } };
+      } else if (url.pathname === "/client/projects") body = project?.status ? [project] : [];
       else throw new Error(`Unexpected fixture request: ${url.pathname}`);
       await route.fulfill({
         json: body,
         headers: { "access-control-allow-origin": new URL(origin).origin, "access-control-allow-credentials": "true" },
       });
     });
-    await page.goto(`${origin}/admin`);
+    await page.goto(`${origin}/admin?tab=projects`);
     const file = page.getByLabel("Draft JSON");
     await file.setInputFiles({
       name: "sources.private.json",
@@ -130,7 +137,7 @@ try {
     await review.check();
     await importButton.click();
     await page.getByText("Draft imported. Review the project below before making it visible.").waitFor();
-    const visible = page.getByLabel("Visible on the public website after saving");
+    const visible = page.getByLabel("Visible", { exact: true });
     assert.equal(await visible.isChecked(), false);
     assert.deepEqual(
       calls.map((call) => call.action),
@@ -138,23 +145,23 @@ try {
     );
     assert.equal("status" in calls[0].data.project, false);
     assert.equal("sources" in calls[0].data, false);
-    await page.getByRole("button", { name: "Save project", exact: true }).click();
-    await page.getByText("Project saved.", { exact: true }).waitFor();
+    await page.getByRole("button", { name: "Guardar proyecto", exact: true }).click();
+    await page.getByText("Proyecto guardado correctamente.", { exact: true }).waitFor();
     assert.equal(calls.at(-1).data.status, false);
-    const section = page
-      .locator("section")
-      .filter({ has: page.getByRole("heading", { name: "Projects", exact: true }) });
-    await section.screenshot({ path: path.join(output, `admin-${viewport.width}.png`) });
+    await page
+      .locator("fieldset")
+      .first()
+      .screenshot({ path: path.join(output, `admin-${viewport.width}.png`) });
     assert.equal(
       await page.evaluate(() => globalThis.document.documentElement.scrollWidth > globalThis.innerWidth),
       false,
     );
     await visible.check();
-    await page.getByRole("button", { name: "Save project", exact: true }).click();
-    await page.getByText("Project saved.", { exact: true }).waitFor();
+    await page.getByRole("button", { name: "Guardar proyecto", exact: true }).click();
+    await page.getByText("Proyecto guardado correctamente.", { exact: true }).waitFor();
     assert.equal(calls.at(-1).data.status, true);
     await page.goto(`${origin}/projects`);
-    const summary = page.getByText("Read case study", { exact: true });
+    const summary = page.getByText("Learn more", { exact: true });
     await summary.click();
     await page.getByText("A useful approach.", { exact: false }).waitFor();
     await page.screenshot({ path: path.join(output, `projects-${viewport.width}.png`), fullPage: true });
